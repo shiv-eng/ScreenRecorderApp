@@ -1,4 +1,4 @@
-package com.shivangi.screenrecorder
+package com.shivangi.screenrecorder.notification
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -9,6 +9,8 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.getSystemService
+import com.shivangi.screenrecorder.MainActivity
+import com.shivangi.screenrecorder.R
 
 object NotificationHelper {
 

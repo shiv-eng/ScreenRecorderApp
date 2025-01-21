@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,30 +21,30 @@ import com.shivangi.screenrecorder.viewmodel.RecordingsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+
 @Composable
-fun RecordingsScreen(recordingsViewModel: RecordingsViewModel) {
+fun RecordingsListScreen(recordingsViewModel: RecordingsViewModel) {
     val recordings by recordingsViewModel.recordings.collectAsStateWithLifecycle()
 
-    // State for rename dialog
     var showRenameDialog by remember { mutableStateOf(false) }
     var recordingToRename by remember { mutableStateOf<Recording?>(null) }
     var newName by remember { mutableStateOf("") }
 
-    // State for delete confirmation
     var showDeleteDialog by remember { mutableStateOf(false) }
     var recordingToDelete by remember { mutableStateOf<Recording?>(null) }
 
-    // 1) RENAME DIALOG
+    // ---------- RENAME DIALOG ----------
     if (showRenameDialog && recordingToRename != null) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
             title = { Text("Rename Recording") },
             text = {
-                // Enforce 12-char limit
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { typed ->
-                        if (typed.length <= 12) newName = typed
+                        if (typed.length <= 12) {
+                            newName = typed
+                        }
                     },
                     label = { Text("New Name (max 12 chars)") }
                 )
@@ -52,8 +53,7 @@ fun RecordingsScreen(recordingsViewModel: RecordingsViewModel) {
                 Button(onClick = {
                     val r = recordingToRename ?: return@Button
                     if (newName.isNotBlank()) {
-                        // Always append .mp4
-                        val finalName = "$newName.mp4"
+                        val finalName = "${newName}.mp4"
                         recordingsViewModel.renameRecording(r, finalName)
                     }
                     showRenameDialog = false
@@ -73,7 +73,7 @@ fun RecordingsScreen(recordingsViewModel: RecordingsViewModel) {
         )
     }
 
-    // 2) DELETE CONFIRMATION DIALOG
+    // ---------- DELETE CONFIRMATION DIALOG ----------
     if (showDeleteDialog && recordingToDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
@@ -100,19 +100,14 @@ fun RecordingsScreen(recordingsViewModel: RecordingsViewModel) {
         )
     }
 
-    // 3) LIST
+    // ---------- MAIN CONTENT ----------
     if (recordings.isEmpty()) {
-        // Use a Column with fillMaxSize + center alignment
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "No recordings found",
-                color = Color.Black
-            )
+            Text("No recordings found", color = Color.Gray)
         }
     } else {
         LazyColumn(
@@ -124,9 +119,9 @@ fun RecordingsScreen(recordingsViewModel: RecordingsViewModel) {
                     recording = rec,
                     onPlay = { recordingsViewModel.playRecording(rec) },
                     onRename = {
-                        // Pre-fill rename field with base name (no .mp4)
-                        val baseName = rec.displayName.removeSuffix(".mp4")
-                        newName = baseName.take(12) // ensure <=12
+                        // Show the original base name (no auto "video_")
+                        val originalBase = rec.displayName.removeSuffix(".mp4")
+                        newName = originalBase.take(12)
                         recordingToRename = rec
                         showRenameDialog = true
                     },
@@ -156,23 +151,26 @@ fun RecordingCard(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clickable { onPlay() },
-
     ) {
         val dateString = remember(recording.dateAdded) {
             val sdf = SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault())
             sdf.format(Date(recording.dateAdded * 1000L))
         }
 
-        // Truncate for display
-        val maxChars = 12
         val baseName = recording.displayName.removeSuffix(".mp4")
-        val truncated = if (baseName.length > maxChars) {
-            baseName.take(maxChars)
-        } else baseName
+
+        val displayName: String = if (baseName.startsWith("video_")) {
+            // It's the default auto file => Show "video_" + last 5
+            val lastFive = baseName.removePrefix("video_").takeLast(5)
+            "video_${lastFive}.mp4"
+        } else {
+            // It's user renamed => Show as is
+            recording.displayName
+        }
 
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -180,7 +178,7 @@ fun RecordingCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "$truncated.mp4",
+                    text = displayName,
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(Modifier.height(4.dp))
@@ -195,7 +193,11 @@ fun RecordingCard(
                     color = Color.Gray
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+
+            Row(horizontalArrangement = Arrangement.spacedBy(0.5.dp)) {
+                IconButton(onClick = onPlay) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Play")
+                }
                 IconButton(onClick = onShare) {
                     Icon(Icons.Default.Share, contentDescription = "Share")
                 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,8 +18,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.shivangi.screenrecorder.ScreenRecordConfig
-import com.shivangi.screenrecorder.ui.screen.RecordingsScreen
+import com.shivangi.screenrecorder.config.ScreenRecordConfig
+import com.shivangi.screenrecorder.ui.screen.RecordingsListScreen
 import com.shivangi.screenrecorder.ui.screen.ScreenRecordScreen
 import com.shivangi.screenrecorder.viewmodel.RecordingsViewModel
 import com.shivangi.screenrecorder.viewmodel.ScreenRecordViewModel
@@ -30,11 +29,9 @@ import com.shivangi.screenrecorder.viewmodel.ScreenRecordViewModel
 fun MyApp() {
     val context = LocalContext.current
 
-    // Obtain the required ViewModels
     val screenRecordViewModel = viewModel<ScreenRecordViewModel>()
     val recordingsViewModel = viewModel<RecordingsViewModel>()
 
-    // Observe the service running state
     val isRecording by screenRecordViewModel.isRecording.collectAsStateWithLifecycle()
 
     // For Android 13+ notification permission
@@ -49,12 +46,10 @@ fun MyApp() {
         )
     }
 
-    // 1) The system manager for screen capture
     val mediaProjectionManager = remember {
         context.getSystemService<MediaProjectionManager>()
     }
 
-    // 2) Launcher for the system "Allow" screen-capture prompt
     val screenCaptureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -63,11 +58,10 @@ fun MyApp() {
             resultCode = result.resultCode,
             data = data
         )
-        // Start recording via ViewModel
         screenRecordViewModel.startRecording(context, config)
     }
 
-    // 3) Launcher for POST_NOTIFICATIONS permission
+   //POST_NOTIFICATIONS permission
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -134,7 +128,7 @@ fun MyApp() {
                         screenRecordViewModel.stopRecording(context)
                     }
                 )
-                1 -> RecordingsScreen(
+                1 -> RecordingsListScreen(
                     recordingsViewModel = recordingsViewModel
                 )
             }

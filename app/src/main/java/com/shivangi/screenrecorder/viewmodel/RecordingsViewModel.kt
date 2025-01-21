@@ -119,7 +119,7 @@ class RecordingsViewModel(application: Application) : AndroidViewModel(applicati
             putExtra(Intent.EXTRA_STREAM, recording.uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        // Use a chooser so user can pick the sharing app
+
         val chooser = Intent.createChooser(shareIntent, "Share recording via")
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)

@@ -1,4 +1,4 @@
-package com.shivangi.screenrecorder
+package com.shivangi.screenrecorder.service
 
 import android.app.Service
 import android.content.ContentValues
@@ -14,6 +14,8 @@ import android.os.IBinder
 import android.provider.MediaStore
 import androidx.core.content.getSystemService
 import androidx.window.layout.WindowMetricsCalculator
+import com.shivangi.screenrecorder.notification.NotificationHelper
+import com.shivangi.screenrecorder.config.ScreenRecordConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

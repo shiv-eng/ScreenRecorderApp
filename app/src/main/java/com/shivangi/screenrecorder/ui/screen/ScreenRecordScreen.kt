@@ -55,7 +55,6 @@ fun ScreenRecordScreen(
                         containerColor = if (isRecording) CoralRed else MintGreen
                     )
                 ) {
-                    // Show Stop icon if recording, else FiberManualRecord icon
                     val icon = if (isRecording) Icons.Filled.Check else Icons.Filled.PlayArrow
                     Icon(
                         imageVector = icon,

@@ -1,4 +1,4 @@
-package com.shivangi.screenrecorder
+package com.shivangi.screenrecorder.config
 
 import android.content.Intent
 import android.os.Parcelable
