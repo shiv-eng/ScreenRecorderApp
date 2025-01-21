@@ -17,8 +17,9 @@ Ensure that the necessary permissions are enabled for screen recording:
 * [Media Projection API](https://developer.android.com/reference/android/media/projection/MediaProjectionManager)
 * [Material3 UI Components](https://m3.material.io/)
 
-## Outputs 🖼
+## Output 🖼
 
+https://github.com/user-attachments/assets/573c7e54-76a0-4146-9d69-b99fca59daa3
 
 ## Architecture 🏗
 The app follows the **MVVM [Model-View-ViewModel]** architecture to ensure a unidirectional flow of data, separation of concerns, testability, and scalability.
