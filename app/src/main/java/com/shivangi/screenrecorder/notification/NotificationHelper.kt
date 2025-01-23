@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import com.shivangi.screenrecorder.MainActivity
 import com.shivangi.screenrecorder.R
@@ -20,12 +21,10 @@ object NotificationHelper {
     private const val STOP_ACTION = "com.shivangi.screenrecorder.STOP_RECORDING"
 
     fun createNotification(context: Context): Notification {
+        // Open app when tapping on notification
         val intent = Intent(context, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE
+            context, 0, intent, PendingIntent.FLAG_IMMUTABLE
         )
 
         // Stop Recording Intent
@@ -33,19 +32,18 @@ object NotificationHelper {
             action = ScreenRecordService.STOP_RECORDING
         }
         val stopPendingIntent = PendingIntent.getService(
-            context,
-            1,
-            stopIntent,
-            PendingIntent.FLAG_IMMUTABLE
+            context, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle("Screen recording")
-            .setContentText("Recording in progress...")
+            .setContentTitle("Screen Recording in Progress")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
-            .addAction(R.mipmap.ic_launcher, "Stop", stopPendingIntent) // Stop Button
-            .setOngoing(true) // Prevents swipe dismissal
+            .setOngoing(true)
+            .addAction(R.drawable.stop_icon, "Stop Recording", stopPendingIntent)
+            .setProgress(0, 0, true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
     }
 
@@ -53,11 +51,21 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val serviceChannel = NotificationChannel(
                 CHANNEL_ID,
-                "Screen Recording Channel",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
+                "Screen Recorder",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Notifications for Screen Recording"
+                enableLights(true)
+                enableVibration(false)
+            }
+
             val notificationManager = context.getSystemService<NotificationManager>()
             notificationManager?.createNotificationChannel(serviceChannel)
         }
+    }
+
+    fun updateNotification(context: Context) {
+        val notification = createNotification(context)
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }
 }
