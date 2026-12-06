@@ -1,5 +1,7 @@
 # Screen Recorder App 🎥
 
+[![Android CI](https://github.com/shiv-eng/ScreenRecorderApp/actions/workflows/android.yml/badge.svg)](https://github.com/shiv-eng/ScreenRecorderApp/actions/workflows/android.yml)
+
 Screen Recorder is a simple and efficient Android application designed for seamless screen recording. Users can start, stop, rename, delete, and share recordings with an intuitive UI. The app follows the **MVVM (Model-View-ViewModel)** architecture for clean and maintainable code.
 
 ### <b>Setting up the Application</b> 🛠
@@ -34,12 +36,6 @@ The app follows the **MVVM [Model-View-ViewModel]** architecture to ensure a uni
 ## API 📦
 The app uses the **Media Projection API**, a built-in Android feature, for recording screens without requiring external APIs.
 
-🚀 **About Me**
-Hi! My name is **Shivangi Mundra**, and I am an enthusiastic **Android Developer** specializing in Jetpack Compose, Kotlin, and MVVM architecture.
+## Author
 
-If you have any questions or want to connect, feel free to reach out to me on:
-
-- [LinkedIn](https://www.linkedin.com/in/shivangi-mundra-9a31b65b/)
-
-Happy Coding! ✨
-
+Built by [Shivangi Mundra](https://github.com/shiv-eng), Senior Android Engineer. More of my work is on [my GitHub profile](https://github.com/shiv-eng) and [LinkedIn](https://www.linkedin.com/in/shivangimundra/).
